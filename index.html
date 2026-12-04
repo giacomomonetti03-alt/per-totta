@@ -187,17 +187,20 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const app = $('#app');
 
 /* ================= CONFIG ================= */
-const MANICHINO_URL = 'assets/manichino.glb';   // quando è pronto, mettilo qui
+const MANICHINO_URL = 'assets/manichino.glb';
 const PACCO_URL = 'assets/pacco_regalo.glb';
-// dove sta il pacco rispetto al manichino (metri). Da ritoccare col modello vero.
-const PACCO_POS = new THREE.Vector3(0, 1.08, 0.34);
-const PACCO_SCALA = 0.17;
+// pacco appoggiato sui palmi (posa fatta in Blender: mani a y≈1.09, z≈0.23)
+const PACCO_POS = new THREE.Vector3(0, 1.09, 0.26);
+const PACCO_SCALA = 0.128;
+// porzione di manichino inquadrata all'inizio: dalla punta del cappello a metà coscia
+const INQ_TOP = 1.9, INQ_BOTTOM = 0.72;
 const COLORI = ['#7FE05A', '#D9B65E', '#E2582B'];
 // ordine reale dei regali, qualunque numero scelga
 const ORDINE = ['g-meme', 'g-dito', 'g-rose'];
@@ -215,8 +218,8 @@ scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnviron
 scene.environmentIntensity = 0.55;
 
 const camera = new THREE.PerspectiveCamera(30, 9 / 16, 0.05, 50);
-const CAM_START = new THREE.Vector3(0, 1.05, 5.6);
-const LOOK_START = new THREE.Vector3(0, 0.95, 0);
+const CAM_START = new THREE.Vector3(0, 1.4, 2.8);
+const LOOK_START = new THREE.Vector3(0, 1.4, 0);
 camera.position.copy(CAM_START);
 const look = LOOK_START.clone();
 
@@ -235,16 +238,32 @@ scene.add(manichino, pacco);
 pacco.position.copy(PACCO_POS);
 
 // hit-area generosa: si può toccare "intorno" al pacco
-const hit = new THREE.Mesh(new THREE.SphereGeometry(0.42), new THREE.MeshBasicMaterial({ visible: false }));
+const hit = new THREE.Mesh(new THREE.SphereGeometry(0.3), new THREE.MeshBasicMaterial({ visible: false }));
 hit.position.y = 0.18;
 pacco.add(hit);
 
+// il manichino occupa lo spazio sotto il titolo, tagliato in basso come nella tavola 1
+function inquadra() {
+  if (aperto) return;
+  const h = app.clientHeight, t = $('#intro h1').getBoundingClientRect().bottom - app.getBoundingClientRect().top + 18;
+  const f = Math.max(.5, (h - t) / h);
+  const V = (INQ_TOP - INQ_BOTTOM) / f;
+  const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  let d = V / (2 * tan);
+  // non deve uscire di lato su schermi stretti
+  d = Math.max(d, .64 / (2 * tan * camera.aspect));
+  const Vr = 2 * d * tan, centro = INQ_BOTTOM + Vr / 2;
+  CAM_START.set(0, centro + .05, d);
+  LOOK_START.set(0, centro, 0);
+  camera.position.copy(CAM_START); look.copy(LOOK_START);
+}
+let aperto = false;
 function resize() {
   const w = app.clientWidth, h = app.clientHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
-  // su schermi più larghi allontana un po' la camera per non tagliare
   camera.updateProjectionMatrix();
+  inquadra();
   confettiResize();
 }
 addEventListener('resize', resize);
@@ -284,6 +303,7 @@ function setOpacity(root, v) {
 }
 
 const loader = new GLTFLoader();
+loader.setDRACOLoader(new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/'));
 const load = url => new Promise((res, rej) => loader.load(url, res, undefined, rej));
 
 async function init() {
@@ -325,8 +345,8 @@ function tick() {
   if (idle) {
     pacco.position.y = PACCO_POS.y + Math.sin(t * 2) * .012;
     pacco.rotation.y = Math.sin(t * .8) * .08;
-    camera.position.x += ((CAM_START.x + pointer.x * .35) - camera.position.x) * .04;
-    camera.position.y += ((CAM_START.y - pointer.y * .2) - camera.position.y) * .04;
+    camera.position.x += ((CAM_START.x + pointer.x * .18) - camera.position.x) * .04;
+    camera.position.y += ((CAM_START.y - pointer.y * .08) - camera.position.y) * .04;
   }
   camera.lookAt(look);
   renderer.render(scene, camera);
@@ -341,11 +361,10 @@ function entraIntro() {
   show('intro');
   gsap.from('#intro h1 span', { y: 60, opacity: 0, rotate: () => gsap.utils.random(-8, 8), duration: .9, ease: 'back.out(2)', stagger: .12, delay: .2 });
   gsap.from('#hint', { opacity: 0, y: 20, delay: 1, duration: .6 });
-  gsap.from(camera.position, { z: 8, duration: 2, ease: 'power3.out' });
+  gsap.from(camera.position, { z: CAM_START.z + 1.6, duration: 2, ease: 'power3.out' });
 }
 
 const ray = new THREE.Raycaster();
-let aperto = false;
 canvas.addEventListener('pointerdown', e => {
   if (aperto) return;
   const r = app.getBoundingClientRect();
@@ -360,7 +379,7 @@ function apri() {
   const tl = gsap.timeline();
   tl.to('#intro', { opacity: 0, duration: .4 })
     .to(look, { x: target.x, y: target.y, z: target.z, duration: 1.4, ease: 'power3.inOut' }, 0)
-    .to(camera.position, { x: 0, y: target.y + .42, z: PACCO_POS.z + 1.9, duration: 1.4, ease: 'power3.inOut' }, 0)
+    .to(camera.position, { x: 0, y: target.y + .32, z: PACCO_POS.z + 1.25, duration: 1.4, ease: 'power3.inOut' }, 0)
     .add(() => fadeManichino(), .2)
     // il pacco freme
     .to(pacco.rotation, { z: .07, duration: .06, yoyo: true, repeat: 9, ease: 'none' }, '+=.15')
@@ -372,9 +391,12 @@ function apri() {
     .add(() => { renderer.setAnimationLoop(null); canvas.style.display = 'none'; entraScelta(true); })
     .to('#flash', { opacity: 0, duration: .8, ease: 'power2.out' });
 }
+// il manichino non diventa trasparente: si scurisce verso il viola dello sfondo
 function fadeManichino() {
-  const o = { v: 1 };
-  gsap.to(o, { v: .12, duration: .9, onUpdate: () => setOpacity(manichino, o.v) });
+  const scuro = new THREE.Color(0x1a0f44), mats = [];
+  manichino.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { if (m.color) mats.push([m, m.color.clone()]); }); });
+  const o = { t: 0 };
+  gsap.to(o, { t: .94, duration: 1, onUpdate: () => mats.forEach(([m, c]) => { m.color.copy(c).lerp(scuro, o.t); m.envMapIntensity = 1 - o.t; }) });
 }
 
 /* ================= COLORARE ================= */
