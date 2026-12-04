@@ -6,7 +6,7 @@
 <title>Per Totta</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,500..900,0..100&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script type="importmap">
 { "imports": {
@@ -16,11 +16,11 @@
 </script>
 <style>
   :root{
-    --bg:#3A2BD8; --deep:#1E157A; --ink:#fff8ec; --muted:#cfc8ff;
+    --bg:#24165A; --deep:#120A33; --ink:#fff8ec; --muted:#b9add9;
     --giallo:#F7B500; --rosso:#E8392F; --rosa:#FF4FA0;
     --c1:#7FE05A; --c2:#D9B65E; --c3:#E2582B;
-    --big:'Bagel Fat One', system-ui, sans-serif;
-    --hand:'Patrick Hand', system-ui, sans-serif;
+    --big:'Fraunces', Georgia, serif;
+    --hand:'Instrument Sans', system-ui, sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;background:var(--deep);color:var(--ink);overflow:hidden;
@@ -28,7 +28,7 @@
   body{display:grid;place-items:center}
   /* tutto vive in un "telefono" 9:16; su mobile è a schermo pieno */
   #app{position:relative;width:min(100vw, calc(100dvh * 9 / 16));height:100dvh;overflow:hidden;
-    background:radial-gradient(120% 80% at 50% 32%, #6A5CFF 0%, #3A2BD8 48%, #2A1EB0 100%)}
+    background:radial-gradient(140% 90% at 50% 30%, #2F1D72 0%, #24165A 55%, #1A0F44 100%)}
   @media (max-width:700px){ #app{width:100vw} }
 
   canvas#three{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -37,15 +37,16 @@
     opacity:0;pointer-events:none;visibility:hidden}
   .screen.on{opacity:1;pointer-events:auto;visibility:visible}
 
-  h1,.big{font-family:var(--big);font-weight:400;line-height:.9;letter-spacing:.01em}
-  .hand{font-size:22px;color:var(--muted);text-align:center;line-height:1.2}
+  h1,h2,.big,.num,.copy{font-family:var(--big);font-weight:800;line-height:.95;letter-spacing:-.02em;
+    font-variation-settings:'SOFT' 100, 'opsz' 144}
+  .hand{font-size:17px;color:var(--muted);text-align:center;line-height:1.35}
 
   /* --- scena 1 --- */
   #intro{justify-content:space-between;pointer-events:none}
   #intro h1{font-size:clamp(44px,13vw,68px);text-align:center;margin-top:4vh}
   #intro h1 span{display:inline-block}
   #intro h1 .nome{color:var(--rosa)}
-  #hint{font-size:24px;color:var(--ink);display:flex;align-items:center;gap:10px}
+  #hint{font-size:18px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:10px}
   #hint i{width:10px;height:10px;border-radius:50%;background:var(--giallo);box-shadow:0 0 0 0 var(--giallo);animation:ping 1.6s infinite}
   @keyframes ping{0%{box-shadow:0 0 0 0 rgba(247,181,0,.7)}100%{box-shadow:0 0 0 18px rgba(247,181,0,0)}}
 
@@ -53,7 +54,7 @@
 
   /* --- scelta: colora per aprire --- */
   #scelta{justify-content:center;gap:4vh}
-  #scelta h2{font-family:var(--big);font-weight:400;font-size:clamp(34px,10vw,48px);text-align:center;line-height:.95}
+  #scelta h2{font-size:clamp(36px,10.5vw,50px);text-align:center}
   .tiles{position:relative;width:100%;height:46vh;max-height:420px}
   .tile{position:absolute;width:38%;aspect-ratio:1;touch-action:none;cursor:crosshair}
   .tile[data-i="0"]{left:8%;top:0;transform:rotate(-4deg)}
@@ -62,30 +63,33 @@
   .tile canvas{position:absolute;inset:0;width:100%;height:100%}
   .tile.done{pointer-events:none}
   .tile.done::after{content:"aperto";position:absolute;left:50%;bottom:-30px;transform:translateX(-50%);
-    font-size:18px;color:var(--muted)}
+    font-size:15px;color:var(--muted)}
   .tile.locked{pointer-events:none}
   #scelta .hand b{color:var(--ink);font-weight:400}
+  .evid{position:relative;display:inline-block;color:var(--deep);z-index:0;padding:0 .14em;margin-right:.08em}
+  .evid svg{position:absolute;left:0;top:8%;width:100%;height:92%;z-index:-1;overflow:visible}
+  .demo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
 
   /* --- regali --- */
   .gift{justify-content:center;gap:18px}
-  .back{margin-top:auto;font-family:var(--hand);font-size:24px;color:var(--deep);background:var(--ink);
+  .back{margin-top:auto;font-family:var(--hand);font-weight:600;font-size:18px;color:var(--deep);background:var(--ink);
     border:0;border-radius:999px;padding:12px 26px;cursor:pointer;opacity:0}
   .chosen{width:64px;height:64px;border-radius:10px;flex:none}
 
   /* meme */
-  #g-meme{justify-content:flex-start;padding-top:max(36px, env(safe-area-inset-top))}
-  .frames{display:flex;flex-direction:column;gap:12px;width:100%;flex:none}
-  .frame{display:none;width:100%;height:calc((100dvh - 64px - max(84px,13dvh) - 52px - 44px) / 3);border-radius:16px;overflow:hidden;position:relative;
-    transform-origin:center;opacity:0;box-shadow:0 14px 30px rgba(20,10,90,.45);border:4px solid var(--ink)}
-  .frame img{width:100%;height:100%;object-fit:cover;display:block}
-  .frame .ph{position:absolute;inset:0;display:grid;place-items:center;color:#9a948a;font-size:20px;text-align:center;padding:10px}
-  .counter{flex:none;height:max(84px,13dvh);display:grid;place-items:center;margin-top:4px}
-  .num{font-family:var(--big);font-size:clamp(76px,24vw,124px);line-height:1;color:var(--giallo);
-    -webkit-text-stroke:5px var(--deep);paint-order:stroke fill;opacity:0;display:inline-block}
-  .num.fin{color:var(--rosso)}
-  .foot{flex:none;margin-top:auto;height:52px;position:relative;width:100%;display:grid;place-items:center}
+  #g-meme{justify-content:flex-start;padding-top:max(24px, env(safe-area-inset-top))}
+  .thumbs{flex:none;height:58px;display:flex;justify-content:center;align-items:center;gap:6px}
+  .thumbs img{height:52px;width:auto;border:3px solid var(--ink);border-radius:8px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+  .stage{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+  .foto{display:block;max-width:100%;max-height:32dvh;width:auto;height:auto;border:4px solid var(--ink);border-radius:14px;
+    box-shadow:0 16px 34px rgba(0,0,0,.45);opacity:0}
+  .copy{font-weight:700;font-size:clamp(26px,7.6vw,36px);text-align:center;line-height:1.05;opacity:0}
+  .copy em{font-style:normal;color:var(--rosa)}
+  .num{font-weight:900;font-size:clamp(92px,30vw,150px);line-height:.85;color:var(--giallo);opacity:0;display:inline-block}
+  .num.fin{font-size:clamp(130px,46vw,230px);color:var(--rosa)}
+  .foot{flex:none;height:52px;position:relative;width:100%;display:grid;place-items:center}
   .foot .back{margin:0;position:absolute}
-  .tap{font-size:22px;color:var(--muted)}
+  .tap{font-size:16px;color:var(--muted)}
 
   /* dito */
   #g-dito{justify-content:flex-start}
@@ -109,9 +113,11 @@
   #finale .big{font-size:clamp(56px,18vw,104px);white-space:nowrap;color:var(--giallo)}
   #finale .big.b2{color:var(--rosa)}
   #finale .big span{display:inline-block}
-  #finale .hand{font-size:24px;margin-top:2vh}
+  #finale .hand{font-size:20px;color:var(--ink);margin-top:2vh}
+  #finale .nota{font-size:15px;color:var(--muted);max-width:290px;margin:0 auto}
+  #finale .back{margin-top:3vh;opacity:0}
   #confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
-  #loader{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;color:var(--muted);z-index:30;background:#3A2BD8}
+  #loader{position:absolute;inset:0;display:grid;place-items:center;font-size:18px;color:var(--muted);z-index:30;background:#24165A}
 </style>
 </head>
 <body>
@@ -124,23 +130,23 @@
   </section>
 
   <section id="scelta" class="screen">
-    <h2>Tre regali.<br>Scegline uno.</h2>
+    <h2><span class="evid">Colora</span> un regalo<br>per aprirlo.</h2>
     <div class="tiles">
       <div class="tile" data-i="0"></div>
       <div class="tile" data-i="1"></div>
       <div class="tile" data-i="2"></div>
     </div>
-    <p class="hand">Per aprirlo devi <b>colorarlo</b>.<br>Lo sappiamo che ti piace.</p>
+    <p class="hand">Sono tre: scegli tu da dove partire.<br>Usa il dito, lo sappiamo che ti piace colorare.</p>
   </section>
 
   <!-- REGALO 1: meme (3 foto + 312) -->
   <section id="g-meme" class="screen gift">
-    <div class="frames">
-      <div class="frame"><img src="media/meme-1.jpg" alt=""></div>
-      <div class="frame"><img src="media/meme-2.jpg" alt=""></div>
-      <div class="frame"><img src="media/meme-3.jpg" alt=""></div>
+    <div class="thumbs"></div>
+    <div class="stage">
+      <img class="foto" alt="">
+      <p class="copy"></p>
+      <span class="num"></span>
     </div>
-    <div class="counter"><span class="num">104</span></div>
     <div class="foot"><p class="tap">tocca lo schermo</p><button class="back">prossimo regalo</button></div>
   </section>
 
@@ -150,7 +156,7 @@
       <p class="big">Questo è<br>della Lucre.</p>
       <p class="hand" style="margin-top:10px">Con affetto. Più o meno.</p>
     </div>
-    <img class="dito" src="media/dito.webp" alt="">
+    <img class="dito" src="media/dito.webp?v=2" alt="">
     <button class="back">prossimo regalo</button>
   </section>
 
@@ -168,6 +174,8 @@
     <p class="big b1"></p>
     <p class="big b2"></p>
     <p class="hand">Totta, buon compleanno.</p>
+    <p class="nota">(Il quarto regalo te lo ha fatto la Vittoria, cedendoti il turno in pizzeria. Ci vediamo stasera!)</p>
+    <button class="back ricomincia">ricomincia da capo</button>
   </section>
 
   <canvas id="confetti"></canvas>
@@ -404,7 +412,7 @@ function creaTile(el, i) {
     tc.clearRect(0, 0, S, S);
     tc.lineJoin = 'round';
     rr(tc, .05); tc.lineWidth = S * .025; tc.strokeStyle = col; tc.stroke();
-    tc.font = `${S * .62}px "Bagel Fat One"`; tc.textAlign = 'center'; tc.textBaseline = 'middle';
+    tc.font = `900 ${S * .62}px Fraunces`; tc.textAlign = 'center'; tc.textBaseline = 'middle';
     tc.lineWidth = S * .028; tc.strokeStyle = done ? '#1b1b1b' : col;
     tc.strokeText(String(i + 1), S / 2, S * .54);
     if (done) { tc.fillStyle = '#1b1b1b'; tc.fillText(String(i + 1), S / 2, S * .54); }
@@ -450,8 +458,43 @@ function creaTile(el, i) {
   return { el, col, size, isDone: () => done };
 }
 
+const SVGNS = 'http://www.w3.org/2000/svg';
+let demoTl = null;
+function fermaDemo() { if (demoTl) { demoTl.kill(); demoTl = null; } $$('.demo').forEach(d => d.parentNode.removeChild(d)); }
+$$('.tile').forEach(t => t.addEventListener('pointerdown', fermaDemo));
+// una matita che scarabocchia sul primo regalo ancora chiuso, finché lei non tocca
+function avviaDemo() {
+  fermaDemo();
+  const t = tiles.find(t => !t.isDone()); if (!t) return;
+  const svg = document.createElementNS(SVGNS, 'svg');
+  svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('class', 'demo');
+  svg.innerHTML = `<path d="M18 22 L82 30 L18 42 L82 50 L18 62 L82 70 L22 80" fill="none" stroke="${t.col}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
+    <g class="pen"><g transform="rotate(32)">
+      <polygon points="0,0 -5,-11 5,-11" fill="#f3d9b1"/><polygon points="0,0 -2,-4.5 2,-4.5" fill="${t.col}"/>
+      <rect x="-5" y="-40" width="10" height="29" rx="1.5" fill="${t.col}" stroke="#120A33" stroke-width="1.2"/>
+      <rect x="-5" y="-33" width="10" height="4" fill="#120A33" opacity=".35"/>
+    </g></g>`;
+  t.el.append(svg);
+  const path = svg.querySelector('path'), pen = svg.querySelector('.pen'), L = path.getTotalLength(), o = { p: 0 };
+  const place = () => { const pt = path.getPointAtLength(o.p * L); pen.setAttribute('transform', `translate(${pt.x} ${pt.y})`); path.style.strokeDashoffset = L * (1 - o.p); };
+  path.style.strokeDasharray = L;
+  place();
+  demoTl = gsap.timeline({ repeat: -1, repeatDelay: .8, delay: 1.2 })
+    .set(path, { opacity: .85 }).set(pen, { opacity: 1 }).set(o, { p: 0, onComplete: place })
+    .to(o, { p: 1, duration: 1.8, ease: 'none', onUpdate: place })
+    .to([path, pen], { opacity: 0, duration: .4 }, '+=.3');
+}
+function scarabocchioTitolo() {
+  const e = $('#scelta .evid'); if (e.querySelector('svg')) return;
+  e.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M5 22 C30 17 70 25 95 19" fill="none" stroke="#F7B500" stroke-width="30" stroke-linecap="round"/></svg>`);
+  const p = e.querySelector('path'), L = p.getTotalLength();
+  gsap.fromTo(p, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: 0, duration: .9, ease: 'power2.inOut', delay: .5 });
+}
+
 function entraScelta(primaVolta) {
   show('scelta');
+  scarabocchioTitolo();
+  avviaDemo();
   tiles.forEach(t => { t.size(); t.el.classList.toggle('locked', t.isDone()); t.el.classList.toggle('done', t.isDone()); });
   if (primaVolta) {
     gsap.from('#scelta h2', { y: 30, opacity: 0, duration: .7, ease: 'power3.out' });
@@ -476,36 +519,51 @@ function prossimo() {
     aperti < 3 ? entraScelta(false) : entraFinale();
   } });
 }
-$$('.back').forEach(b => b.addEventListener('click', prossimo));
+$$('.back:not(.ricomincia)').forEach(b => b.addEventListener('click', prossimo));
+$('.ricomincia').addEventListener('click', () => { location.href = location.pathname; });
 const mostraBack = (sel, delay) => gsap.fromTo(`${sel} .back`, { opacity: 0, y: 20 }, { opacity: 1, y: 0, delay, duration: .5 });
 
 const entra = {
   'g-meme'() {
-    const s = $('#g-meme'), frames = $$('.frame', s), num = $('.num', s), tap = $('.tap', s), back = $('.back', s);
-    gsap.set(frames, { opacity: 0, scale: .6, rotate: 0, y: 30, display: 'none' });
-    gsap.set(num, { opacity: 0, scale: .4, rotate: 0 }); num.classList.remove('fin');
+    const s = $('#g-meme'), thumbs = $('.thumbs', s), foto = $('.foto', s), copy = $('.copy', s), num = $('.num', s),
+      tap = $('.tap', s), back = $('.back', s);
+    const STEPS = [
+      { src: 'media/meme-1.jpg', copy: 'Noi conosciamo lui,' },
+      { src: 'media/meme-2.jpg', copy: 'Sappiamo anche di lui,' },
+      { src: 'media/meme-3.jpg', copy: 'Ma non sapevamo di loro,<br><em>i Club Dogo.</em>' },
+    ];
+    STEPS.forEach(d => { new Image().src = d.src; });
+    thumbs.innerHTML = '';
+    gsap.set([foto, copy, num], { opacity: 0, y: 0, rotate: 0 });
     gsap.set(tap, { opacity: 1 }); gsap.set(back, { opacity: 0, pointerEvents: 'none' });
-    const val = { v: 0 };
-    let step = 0;
+    const val = { v: 104 };
+    let step = 0, busy = false;
     const next = () => {
-      if (step > 2) return;
-      const k = step++, fin = k === 2;
-      gsap.set(frames[k], { display: 'block' });
-      gsap.to(frames[k], { opacity: 1, scale: 1, y: 0, rotate: gsap.utils.random(-2.5, 2.5), duration: .55, ease: 'back.out(1.8)' });
-      gsap.timeline({ delay: .3 })
-        .to(num, { opacity: 1, duration: .15 })
-        .to(val, { v: 104 * (k + 1), duration: k ? .6 : .01, ease: 'power2.out', onUpdate: () => { num.textContent = Math.round(val.v); } }, '<')
-        .to(num, { scale: fin ? 1.35 : 1.15, duration: .2, ease: 'power2.out' })
-        .add(() => { if (fin) num.classList.add('fin'); })
-        .to(num, { scale: 1, rotate: fin ? -6 : 0, duration: .6, ease: 'elastic.out(1,.35)' });
+      if (busy || step > 2) return;
+      busy = true;
+      const k = step++, d = STEPS[k], fin = k === 2;
+      const tl = gsap.timeline({ onComplete: () => { busy = false; } });
+      if (k > 0) {
+        const th = new Image(); th.src = STEPS[k - 1].src; thumbs.append(th);
+        tl.to([foto, copy, num], { opacity: 0, y: -24, duration: .25, ease: 'power2.in' })
+          .fromTo(th, { scale: 0, rotate: 0 }, { scale: 1, rotate: gsap.utils.random(-7, 7), duration: .45, ease: 'back.out(2.2)' }, '<.1');
+      }
+      tl.add(() => {
+        foto.src = d.src; copy.innerHTML = d.copy;
+        num.classList.toggle('fin', fin); num.textContent = Math.round(val.v);
+      })
+        .fromTo(foto, { opacity: 0, y: 40, scale: .85 }, { opacity: 1, y: 0, scale: 1, duration: .55, ease: 'back.out(1.6)' })
+        .fromTo(copy, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .45, ease: 'power3.out' }, '-=.2')
+        .fromTo(num, { opacity: 0, y: 0, scale: .4, rotate: 0 }, { opacity: 1, scale: 1, rotate: fin ? -5 : 0, duration: fin ? .9 : .6, ease: fin ? 'elastic.out(1,.4)' : 'back.out(2.2)' }, '+=.35')
+        .to(val, { v: 104 * (k + 1), duration: k ? .8 : 0, ease: 'power2.out', onUpdate: () => { num.textContent = Math.round(val.v); } }, '<');
       if (fin) {
-        gsap.delayedCall(1.2, () => {
+        tl.add(() => {
           const r = num.getBoundingClientRect(), a = app.getBoundingClientRect();
-          burst(r.left - a.left + r.width / 2, r.top - a.top + r.height / 2, 90);
-          gsap.fromTo(s, { x: -12 }, { x: 0, duration: .5, ease: 'elastic.out(1,.3)' });
+          burst(r.left - a.left + r.width / 2, r.top - a.top + r.height / 2, 110);
+          gsap.fromTo(s, { x: -14 }, { x: 0, duration: .6, ease: 'elastic.out(1,.3)' });
         });
         gsap.to(tap, { opacity: 0, duration: .3 });
-        gsap.to(back, { opacity: 1, pointerEvents: 'auto', delay: 1.8, duration: .5 });
+        gsap.to(back, { opacity: 1, pointerEvents: 'auto', delay: 3, duration: .5 });
         s.onclick = null;
       }
     };
@@ -549,6 +607,8 @@ function entraFinale() {
   gsap.timeline()
     .from([...a, ...b], { yPercent: 120, scale: .4, rotate: () => gsap.utils.random(-30, 30), opacity: 0, duration: .7, ease: 'back.out(2.2)', stagger: .06 })
     .from('#finale .hand', { opacity: 0, y: 10, duration: .6 }, '-=.1')
+    .from('#finale .nota', { opacity: 0, y: 10, duration: .6 }, '+=.4')
+    .fromTo('#finale .back', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .5 }, '+=.8')
     .add(() => { pioggia(); }, .3);
   gsap.to([...a, ...b], { y: -8, duration: .9, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: { each: .08, repeat: -1, yoyo: true }, delay: 1.5 });
 }
